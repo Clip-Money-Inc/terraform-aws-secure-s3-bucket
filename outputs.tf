@@ -100,7 +100,29 @@ output "account_id" {
 
 output "bucket" {
   description = "The `aws_s3_bucket` resource that was created."
-  value       = aws_s3_bucket.this
+  // Must exclude deprecated attributes to avoid deprecation warnings
+  value = {
+    for k, v in aws_s3_bucket.this :
+    k => v
+    if !contains(
+      [
+        "acceleration_status",
+        "acl",
+        "grant",
+        "cors_rule",
+        "lifecycle_rule",
+        "logging",
+        "object_lock_configuration",
+        "policy",
+        "replication_configuration",
+        "request_payer",
+        "server_side_encryption_configuration",
+        "versioning",
+        "website",
+        "website_domain",
+        "website_endpoint",
+    ], k)
+  }
 }
 
 output "outbound_replication_policy_json" {
